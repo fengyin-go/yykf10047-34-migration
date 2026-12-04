@@ -68,3 +68,41 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+export type SourceListResult = {
+  module: string
+  total: number
+  items: EntryRow[]
+}
+
+/** 标本来源清单：样本登记迁移结果（含数字 ID 与同名编号消歧标签）。 */
+export async function listSources(endpoint: string): Promise<SourceListResult> {
+  const response = await request(endpoint)
+  if (!response.ok) throw new Error('标本来源清单读取失败')
+  return await response.json()
+}
+
+/** 样本侧回查：引用该样本的全部标本。 */
+export async function getSampleSpecimens(sampleId: number): Promise<{
+  sample: EntryRow
+  sample_id: number
+  total: number
+  items: EntryRow[]
+}> {
+  const response = await request(`/api/sample/${sampleId}/specimens`)
+  if (!response.ok) throw new Error('样本引用记录读取失败')
+  return await response.json()
+}
+
+/** 标本侧回查：实际采用的来源样本与数字身份核验结果。 */
+export async function getSpecimenSource(specimenId: number): Promise<{
+  specimen: EntryRow
+  source_sample_id: number | null
+  source: EntryRow | null
+  identity_verified: boolean
+  code_matches: boolean
+}> {
+  const response = await request(`/api/specimen/${specimenId}/source`)
+  if (!response.ok) throw new Error('标本来源核验失败')
+  return await response.json()
+}
